@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmogSense — Clean Air Assistant for Families</title>
+  <meta name="description" content="GenAI-powered guidance for families and communities navigating winter smog: low-emission routines, indoor air-quality hacks, and sustainable alternatives.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1419;
+      --bg-2: #151c24;
+      --card: #1b232d;
+      --card-2: #202a36;
+      --line: #2b3744;
+      --fg: #eef2f6;
+      --muted: #9aa8b8;
+      --accent: #4ade80;
+      --accent-2: #22d3ee;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.10), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(74,222,128,.10), transparent 55%),
+        var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 80px; }
+
+    /* Header */
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06210f; font-size: 22px; box-shadow: 0 6px 18px rgba(74,222,128,.25);
+    }
+    .brand h1 { font-size: 1.2rem; margin: 0; letter-spacing: -.02em; }
+    .brand p { margin: 0; color: var(--muted); font-size: .78rem; }
+    .pill {
+      font-size: .72rem; color: var(--muted); border: 1px solid var(--line);
+      padding: 7px 11px; border-radius: 999px; white-space: nowrap; background: rgba(255,255,255,.02);
+    }
+    .pill b { color: var(--accent); font-weight: 600; }
+
+    /* Hero */
+    .hero { text-align: center; margin: 10px auto 34px; max-width: 720px; }
+    .hero h2 {
+      font-size: clamp(1.7rem, 4.4vw, 2.7rem); line-height: 1.12; letter-spacing: -.035em;
+      margin: 0 0 14px; font-weight: 800;
+    }
+    .hero h2 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+    /* Form card */
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01));
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow);
+    }
+    .grid { display: grid; grid-template-columns: 1.4fr .8fr; gap: 14px; }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); margin: 0 0 7px; letter-spacing: .02em; text-transform: uppercase; }
+    input, textarea, select {
+      width: 100%; padding: 12px 14px; background: var(--bg-2); color: var(--fg);
+      border: 1px solid var(--line); border-radius: 11px; font: inherit; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,222,128,.15); }
+    textarea { resize: vertical; min-height: 86px; }
+    .full { grid-column: 1 / -1; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      font-size: .78rem; padding: 7px 11px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line); color: var(--muted); background: transparent; transition: all .15s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--fg); }
+    .chip.on { background: rgba(74,222,128,.12); border-color: var(--accent); color: var(--accent); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+    .btn {
+      border: 0; border-radius: 11px; padding: 13px 20px; font: inherit; font-weight: 700;
+      cursor: pointer; transition: transform .12s, box-shadow .15s, background .15s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #34d399); color: #052012;
+      box-shadow: 0 8px 22px rgba(74,222,128,.25);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(74,222,128,.32); }
+    .btn-primary:disabled { opacity: .6; cursor: wait; transform: none; }
+    .btn-ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+    .btn-ghost:hover { border-color: var(--accent-2); color: var(--accent-2); }
+    .hint { font-size: .78rem; color: var(--muted); }
+
+    /* Status */
+    .status { margin-top: 18px; display: none; }
+    .status.show { display: block; }
+    .error-box {
+      border: 1px solid rgba(248,113,113,.4); background: rgba(248,113,113,.08);
+      color: #fecaca; padding: 13px 15px; border-radius: 11px; font-size: .9rem;
+    }
+    .loading { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .9rem; }
+    .spinner {
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line);
+      border-top-color: var(--accent); animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Results */
+    #results { margin-top: 30px; display: none; }
+    #results.show { display: block; animation: rise .45s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    .aqi-card {
+      display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center;
+      padding: 20px; border-radius: var(--radius); border: 1px solid var(--line);
+      background: var(--card); margin-bottom: 22px;
+    }
+    @media (max-width: 560px) { .aqi-card { grid-template-columns: 1fr; } }
+    .aqi-value {
+      width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center;
+      text-align: center; font-weight: 800; font-size: 1.9rem; line-height: 1;
+      border: 4px solid var(--aqi, var(--accent)); color: var(--aqi, var(--accent));
+      background: rgba(255,255,255,.02);
+    }
+    .aqi-value small { display: block; font-size: .58rem; font-weight: 600; letter-spacing: .16em; color: var(--muted); margin-top: 5px; }
+    .aqi-meta h3 { margin: 0 0 4px; font-size: 1.15rem; }
+    .aqi-meta p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .tag { font-size: .72rem; padding: 4px 9px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); color: var(--muted); }
+    .tag strong { color: var(--fg); font-weight: 600; }
+
+    .headline { margin: 0 0 18px; font-size: 1.05rem; color: var(--muted); }
+    .headline b { color: var(--fg); }
+
+    .categories { display: grid; gap: 18px; }
+    .category {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .cat-head { display: flex; align-items: center; gap: 11px; margin-bottom: 15px; }
+    .cat-icon { font-size: 1.3rem; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; background: var(--card-2); border: 1px solid var(--line); }
+    .cat-head h3 { margin: 0; font-size: 1.02rem; letter-spacing: -.01em; }
+    .items { display: grid; gap: 12px; }
+    .item {
+      border: 1px solid var(--line); border-radius: 12px; padding: 15px 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent);
+      transition: border-color .15s, transform .15s;
+    }
+    .item:hover { border-color: rgba(74,222,128,.45); transform: translateY(-1px); }
+    .item h4 { margin: 0 0 6px; font-size: .95rem; }
+    .item p { margin: 0; font-size: .88rem; color: var(--muted); }
+    .impact {
+      margin-top: 11px; padding: 9px 12px; border-radius: 9px; font-size: .83rem;
+      background: rgba(74,222,128,.07); border-left: 3px solid var(--accent); color: #c8f7d8;
+    }
+    .impact b { color: var(--accent); font-weight: 700; }
+
+    .footnote { margin-top: 22px; font-size: .78rem; color: var(--muted); text-align: center; line-height: 1.7; }
+    .footnote a { color: var(--accent-2); text-decoration: none; }
+    .footnote a:hover { text-decoration: underline; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    /* ============================================================
+       Chat assistant
+       ============================================================ */
+    .chat-toggle {
+      position: fixed; right: 24px; bottom: 24px; z-index: 1000;
+      display: inline-flex; align-items: center; gap: 9px;
+      border: 1px solid rgba(74,222,128,.45); border-radius: 999px;
+      padding: 13px 19px; cursor: pointer; font: inherit; font-weight: 800; font-size: .88rem;
+      color: #052012; background: linear-gradient(135deg, var(--accent), #34d399);
+      box-shadow: 0 12px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(74,222,128,.08);
+      transition: transform .15s, box-shadow .15s, opacity .2s;
+    }
+    .chat-toggle:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(0,0,0,.5); }
+    .chat-toggle:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+    .chat-toggle-icon { font-size: 1.15rem; line-height: 1; }
+    body.chat-open .chat-toggle { opacity: 0; pointer-events: none; }
+
+    .chat-panel {
+      position: fixed; right: 24px; bottom: 24px; z-index: 1001;
+      width: min(392px, calc(100vw - 32px));
+      height: min(620px, calc(100vh - 48px));
+      display: flex; flex-direction: column; overflow: hidden;
+      background: #101820; border: 1px solid var(--line); border-radius: 18px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.65);
+      opacity: 0; transform: translateY(14px) scale(.985); pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .chat-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+
+    .chat-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 15px; border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(74,222,128,.08), transparent);
+    }
+    .chat-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .chat-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(74,222,128,.14); flex: none;
+    }
+    .chat-dot.genai { background: var(--accent-2); box-shadow: 0 0 0 4px rgba(34,211,238,.15); }
+    .chat-title strong { display: block; font-size: .9rem; letter-spacing: -.01em; }
+    .chat-title small { display: block; font-size: .7rem; color: var(--muted); margin-top: 1px; }
+    .chat-close {
+      border: 1px solid var(--line); background: transparent; color: var(--muted);
+      width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-size: .85rem;
+      display: grid; place-items: center; transition: color .15s, border-color .15s;
+    }
+    .chat-close:hover { color: var(--fg); border-color: var(--accent); }
+
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 15px;
+      display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth;
+      overscroll-behavior: contain;
+    }
+    .chat-messages::-webkit-scrollbar { width: 8px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+
+    .msg {
+      max-width: 88%; padding: 10px 13px; border-radius: 14px;
+      font-size: .86rem; line-height: 1.52; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .msg.bot {
+      align-self: flex-start; background: var(--card-2); border: 1px solid var(--line);
+      border-bottom-left-radius: 4px; color: var(--fg);
+    }
+    .msg.user {
+      align-self: flex-end; background: linear-gradient(135deg, var(--accent), #34d399);
+      color: #052012; border-bottom-right-radius: 4px; font-weight: 500;
+    }
+    .msg.error { border-color: rgba(248,113,113,.4); color: #fecaca; background: rgba(248,113,113,.08); }
+
+    .typing { display: inline-flex; gap: 4px; align-items: center; padding: 4px 0; }
+    .typing span {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--muted);
+      animation: blink 1.2s infinite ease-in-out;
+    }
+    .typing span:nth-child(2) { animation-delay: .15s; }
+    .typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+
+    .chat-quick {
+      display: flex; gap: 7px; padding: 0 13px 10px; overflow-x: auto;
+      scrollbar-width: none; flex: none;
+    }
+    .chat-quick::-webkit-scrollbar { display: none; }
+    .chat-quick button {
+      flex: none; border: 1px solid var(--line); background: transparent; color: var(--muted);
+      padding: 6px 10px; border-radius: 999px; font-size: .72rem; cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .chat-quick button:hover { border-color: var(--accent); color: var(--accent); background: rgba(74,222,128,.06); }
+
+    .chat-form { display: flex; gap: 8px; align-items: flex-end; padding: 0 13px 8px; flex: none; }
+    .chat-form textarea {
+      flex: 1; min-height: 44px; max-height: 112px; resize: none; padding: 11px 13px;
+      background: var(--bg-2); color: var(--fg); border: 1px solid var(--line);
+      border-radius: 12px; font: inherit; font-size: .86rem; line-height: 1.4; outline: none;
+    }
+    .chat-form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,222,128,.13); }
+    .chat-send {
+      width: 44px; height: 44px; flex: none; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #34d399); color: #052012;
+      font-size: 1.05rem; font-weight: 800; cursor: pointer; transition: transform .12s, opacity .15s;
+    }
+    .chat-send:hover { transform: translateY(-1px); }
+    .chat-send:disabled { opacity: .5; cursor: wait; transform: none; }
+    .chat-disclaimer { margin: 0; padding: 0 13px 11px; text-align: center; font-size: .66rem; color: var(--muted); }
+
+    @media (max-width: 520px) {
+      .chat-toggle { right: 16px; bottom: 16px; padding: 12px 16px; }
+      .chat-panel {
+        right: 0; bottom: 0; width: 100vw; height: 100dvh;
+        border: 0; border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🌿</div>
+        <div>
+          <h1>SmogSense</h1>
+          <p>Clean-air assistant for families &amp; communities</p>
+        </div>
+      </div>
+      <div class="pill" id="modePill">Checking mode…</div>
+    </header>
+
+    <section class="hero">
+      <h2>Breathe easier through <span>winter smog</span></h2>
+      <p>Tell us where you live and how your household runs. Get practical low-emission routines, indoor air-quality hacks, and sustainable swaps — with a clear note on how each choice directly helps.</p>
+    </section>
+
+    <form class="panel" id="form" novalidate>
+      <div class="grid">
+        <div>
+          <label for="city">City or district</label>
+          <input id="city" name="city" type="text" placeholder="e.g. Delhi, Beijing, Los Angeles" autocomplete="address-level2" required>
+        </div>
+        <div>
+          <label for="country">Country <span class="hint">(optional)</span></label>
+          <input id="country" name="country" type="text" placeholder="e.g. India" autocomplete="country-name">
+        </div>
+
+        <div class="full">
+          <label for="lifestyle">How does your household live? <span class="hint">(optional, but improves tailoring)</span></label>
+          <textarea id="lifestyle" name="lifestyle" placeholder="e.g. two kids under 10, school run by car, gas stove, one elderly parent with asthma, work from home, a dog…"></textarea>
+          <div class="chips" id="chips" aria-label="Quick lifestyle tags">
+            <button type="button" class="chip" data-tag="young children">👧 Young children</button>
+            <button type="button" class="chip" data-tag="elderly or asthma in the family">🫁 Elderly / asthma</button>
+            <button type="button" class="chip" data-tag="daily car commute">🚗 Daily car commute</button>
+            <button type="button" class="chip" data-tag="gas stove or indoor heating">🔥 Gas stove / heating</button>
+            <button type="button" class="chip" data-tag="works from home">💻 Works from home</button>
+            <button type="button" class="chip" data-tag="pets at home">🐕 Pets</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="submitBtn" type="submit">Get my clean-air plan</button>
+        <button class="btn btn-ghost" id="geoBtn" type="button">📍 Use my location</button>
+        <span class="hint" id="formHint">Free · No sign-up · Live AQI where available</span>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </form>
+
+    <section id="results" aria-live="polite">
+      <div class="aqi-card" id="aqiCard">
+        <div class="aqi-value" id="aqiValue">–</div>
+        <div class="aqi-meta">
+          <h3 id="placeName">—</h3>
+          <p id="aqiAdvice">—</p>
+          <div class="tags" id="aqiTags"></div>
+        </div>
+      </div>
+      <p class="headline" id="headline"></p>
+      <div class="categories" id="categories"></div>
+      <p class="footnote" id="footnote"></p>
+    </section>
+
+    <p class="footnote">
+      Guidance is educational and not medical advice. On severe smog days, follow your local health authority and keep emergency medicines ready for vulnerable family members.
+      <br>Air-quality data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.
+    </p>
+  </div>
+
+  <!-- ============================================================
+       Floating chat assistant
+       ============================================================ -->
+  <button class="chat-toggle" id="chatToggle" type="button" aria-expanded="false" aria-controls="chatPanel">
+    <span class="chat-toggle-icon" aria-hidden="true">💬</span>
+    <span>Ask SmogSense</span>
+  </button>
+
+  <section class="chat-panel" id="chatPanel" role="dialog" aria-modal="false"
+           aria-label="SmogSense chat assistant" aria-hidden="true">
+    <header class="chat-head">
+      <div class="chat-title">
+        <span class="chat-dot" id="chatDot" aria-hidden="true"></span>
+        <div>
+          <strong>SmogSense Assistant</strong>
+          <small id="chatMode">Smart local</small>
+        </div>
+      </div>
+      <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">✕</button>
+    </header>
+
+    <div class="chat-messages" id="chatMessages" aria-live="polite" aria-relevant="additions">
+      <div class="msg bot">Hi! I’m SmogSense. Ask me about masks, purifiers, exercise, school runs, indoor air or sustainable swaps. Generate a plan first and I’ll use your city, AQI and household context for more tailored answers.</div>
+    </div>
+
+    <div class="chat-quick" id="chatQuick" aria-label="Suggested questions">
+      <button type="button" data-prompt="Is it safe to exercise outside today?">Outdoor exercise</button>
+      <button type="button" data-prompt="How do I choose and place a purifier?">Purifier tips</button>
+      <button type="button" data-prompt="What mask should we wear in smog?">Masks</button>
+      <button type="button" data-prompt="How can I protect my kids on the school run?">School run</button>
+      <button type="button" data-prompt="How do I reduce indoor air pollution at home?">Indoor air</button>
+    </div>
+
+    <form class="chat-form" id="chatForm">
+      <label class="sr-only" for="chatInput">Ask the assistant</label>
+      <textarea id="chatInput" rows="1" maxlength="1000" placeholder="Ask about smog, masks, purifiers, routines…"></textarea>
+      <button type="submit" class="chat-send" id="chatSend" aria-label="Send message">➤</button>
+    </form>
+    <p class="chat-disclaimer">Educational guidance, not medical advice.</p>
+  </section>
+
+  <script>
+    const form = document.getElementById('form');
+    const cityInput = document.getElementById('city');
+    const countryInput = document.getElementById('country');
+    const lifestyleInput = document.getElementById('lifestyle');
+    const statusEl = document.getElementById('status');
+    const results = document.getElementById('results');
+    const submitBtn = document.getElementById('submitBtn');
+    const geoBtn = document.getElementById('geoBtn');
+    const modePill = document.getElementById('modePill');
+    const categoriesEl = document.getElementById('categories');
+
+    // Chat elements / state
+    const chatToggle = document.getElementById('chatToggle');
+    const chatPanel = document.getElementById('chatPanel');
+    const chatClose = document.getElementById('chatClose');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatSend = document.getElementById('chatSend');
+    const chatMode = document.getElementById('chatMode');
+    const chatDot = document.getElementById('chatDot');
+    let chatHistory = [];
+    let chatContext = {};
+    let chatBusy = false;
+
+    // Quick lifestyle chips append text to the textarea.
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('on');
+        const tag = chip.dataset.tag;
+        const current = lifestyleInput.value.trim();
+        if (chip.classList.contains('on')) {
+          lifestyleInput.value = current ? `${current}, ${tag}` : tag;
+        } else {
+          lifestyleInput.value = current
+            .replace(new RegExp(`(, )?${tag}`), '')
+            .replace(/^, /, '')
+            .trim();
+        }
+      });
+    });
+
+    function showStatus(kind, html) {
+      statusEl.className = 'status show';
+      if (kind === 'loading') {
+        statusEl.innerHTML = `<div class="loading"><span class="spinner"></span>${html}</div>`;
+      } else {
+        statusEl.innerHTML = `<div class="error-box">${html}</div>`;
+      }
+    }
+    function clearStatus() { statusEl.className = 'status'; statusEl.innerHTML = ''; }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function render(data) {
+      // AQI card
+      const color = data.aqiColor || '#4ade80';
+      document.getElementById('aqiCard').style.setProperty('--aqi', color);
+      const aqiEl = document.getElementById('aqiValue');
+      aqiEl.style.setProperty('--aqi', color);
+      aqiEl.innerHTML = `${data.aqi != null ? escapeHtml(data.aqi) : '–'}<small>US AQI</small>`;
+      aqiEl.style.borderColor = color;
+      aqiEl.style.color = color;
+
+      const place = [data.city, data.region, data.country].filter(Boolean).join(', ');
+      document.getElementById('placeName').textContent = place || 'Your area';
+      document.getElementById('aqiAdvice').textContent = data.aqiAdvice || '';
+
+      const tags = [];
+      if (data.pm25 != null) tags.push(`<span class="tag">PM2.5 <strong>${escapeHtml(data.pm25)} µg/m³</strong></span>`);
+      if (data.pm10 != null) tags.push(`<span class="tag">PM10 <strong>${escapeHtml(data.pm10)} µg/m³</strong></span>`);
+      tags.push(`<span class="tag">${escapeHtml(data.aqiLabel || 'Unknown')}</span>`);
+      tags.push(`<span class="tag">Source: <strong>${escapeHtml(data.aqiSource || '—')}</strong></span>`);
+      document.getElementById('aqiTags').innerHTML = tags.join('');
+
+      document.getElementById('headline').innerHTML = data.headline ? `<b>${escapeHtml(data.headline)}</b>` : '';
+
+      // Categories
+      categoriesEl.innerHTML = (data.categories || []).map(cat => `
+        <article class="category">
+          <div class="cat-head">
+            <div class="cat-icon" aria-hidden="true">${escapeHtml(cat.icon || '•')}</div>
+            <h3>${escapeHtml(cat.title || '')}</h3>
+          </div>
+          <div class="items">
+            ${(cat.items || []).map(item => `
+              <div class="item">
+                <h4>${escapeHtml(item.title || '')}</h4>
+                <p>${escapeHtml(item.detail || '')}</p>
+                ${item.impact ? `<div class="impact"><b>Direct impact:</b> ${escapeHtml(item.impact)}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      // Remember context so the chat can answer follow-up questions.
+      chatContext = {
+        city: data.city || '',
+        region: data.region || '',
+        country: data.country || '',
+        aqi: data.aqi,
+        aqiLabel: data.aqiLabel || 'Unknown',
+        pm25: data.pm25,
+        lifestyle: lifestyleInput.value.trim(),
+      };
+      setChatMode(data.mode === 'genai' ? 'genai' : 'local', data.provider, data.model);
+
+      // Footnote / mode
+      const note = data.note ? escapeHtml(data.note) : '';
+      document.getElementById('footnote').innerHTML = note;
+      if (data.mode === 'genai') {
+        const name = data.provider === 'gemini' ? 'Gemini' : data.provider === 'openai' ? 'GPT' : 'GenAI';
+        modePill.innerHTML = `<b>${name} live</b> · personalised`;
+      } else {
+        modePill.innerHTML = '<b>Smart local</b> · no key needed';
+      }
+
+      results.classList.add('show');
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function getSuggestions(extra = {}) {
+      const city = cityInput.value.trim();
+      if (!city && (extra.latitude == null || extra.longitude == null)) {
+        showStatus('error', 'Please enter a city, or tap “Use my location”.');
+        cityInput.focus();
+        return;
+      }
+      submitBtn.disabled = true;
+      showStatus('loading', 'Fetching live air quality and building your plan…');
+      results.classList.remove('show');
+
+      try {
+        const resp = await fetch('/api/suggest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            city,
+            country: countryInput.value.trim(),
+            lifestyle: lifestyleInput.value.trim(),
+            ...extra,
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || `Request failed (${resp.status})`);
+        clearStatus();
+        render(data);
+      } catch (err) {
+        showStatus('error', escapeHtml(err.message || 'Something went wrong. Please try again.'));
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      getSuggestions();
+    });
+
+    geoBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showStatus('error', 'Geolocation is not available in this browser. Please type a city instead.');
+        return;
+      }
+      showStatus('loading', 'Requesting your location…');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          cityInput.value = '';
+          getSuggestions({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+        },
+        () => showStatus('error', 'Location permission was denied. Please type your city instead.'),
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+      );
+    });
+
+    // ---------------------------------------------------------------------
+    // Chat assistant
+    // ---------------------------------------------------------------------
+    function setChatMode(mode, provider, model) {
+      if (mode === 'genai') {
+        const name = provider === 'gemini' ? 'Gemini' : provider === 'openai' ? 'GPT' : 'GenAI';
+        chatMode.textContent = model ? `${name} · ${model}` : `${name} live`;
+        chatDot.classList.add('genai');
+      } else {
+        chatMode.textContent = 'Smart local · no key';
+        chatDot.classList.remove('genai');
+      }
+    }
+
+    function toggleChat(open) {
+      const isOpen = open !== undefined ? open : !chatPanel.classList.contains('open');
+      chatPanel.classList.toggle('open', isOpen);
+      chatPanel.setAttribute('aria-hidden', String(!isOpen));
+      chatToggle.setAttribute('aria-expanded', String(isOpen));
+      document.body.classList.toggle('chat-open', isOpen);
+      if (isOpen) {
+        setTimeout(() => chatInput.focus(), 120);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    }
+
+    function appendChat(role, text, extraClass = '') {
+      const el = document.createElement('div');
+      el.className = `msg ${role}${extraClass ? ' ' + extraClass : ''}`;
+      el.textContent = text;
+      chatMessages.appendChild(el);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return el;
+    }
+
+    function showTyping() {
+      const el = document.createElement('div');
+      el.className = 'msg bot';
+      el.id = 'chatTyping';
+      el.innerHTML = '<span class="typing" aria-label="Assistant is typing"><span></span><span></span><span></span></span>';
+      chatMessages.appendChild(el);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById('chatTyping');
+      if (el) el.remove();
+    }
+
+    function autoGrowChat() {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 112) + 'px';
+    }
+
+    async function sendChat(text) {
+      const clean = (text || '').trim();
+      if (!clean || chatBusy) return;
+
+      appendChat('user', clean);
+      chatHistory.push({ role: 'user', content: clean });
+      chatInput.value = '';
+      autoGrowChat();
+      chatBusy = true;
+      chatSend.disabled = true;
+      showTyping();
+
+      try {
+        const resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: chatHistory, context: chatContext }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || `Request failed (${resp.status})`);
+
+        hideTyping();
+        appendChat('bot', data.reply || 'Sorry, I could not generate an answer.');
+        chatHistory.push({ role: 'assistant', content: data.reply || '' });
+        if (chatHistory.length > 18) chatHistory = chatHistory.slice(-18);
+        setChatMode(data.mode, data.provider);
+      } catch (err) {
+        hideTyping();
+        appendChat('bot', `Sorry — ${err.message || 'something went wrong.'} Please try again.`, 'error');
+      } finally {
+        chatBusy = false;
+        chatSend.disabled = false;
+        chatInput.focus();
+      }
+    }
+
+    chatToggle.addEventListener('click', () => toggleChat(true));
+    chatClose.addEventListener('click', () => toggleChat(false));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && chatPanel.classList.contains('open')) toggleChat(false);
+    });
+
+    chatForm.addEventListener('submit', e => {
+      e.preventDefault();
+      sendChat(chatInput.value);
+    });
+
+    chatInput.addEventListener('input', autoGrowChat);
+    chatInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChat(chatInput.value);
+      }
+    });
+
+    document.querySelectorAll('#chatQuick [data-prompt]').forEach(btn => {
+      btn.addEventListener('click', () => sendChat(btn.dataset.prompt));
+    });
+
+    // Friendly initial mode note (does not reveal secrets).
+    fetch('/api/health').then(r => r.json()).then(d => {
+      setChatMode(d.genai ? 'genai' : 'local', d.provider, d.model);
+      if (d.provider === 'gemini') {
+        modePill.innerHTML = `<b>Gemini live</b> · ${escapeHtml(d.model)}`;
+      } else if (d.provider === 'openai') {
+        modePill.innerHTML = `<b>GPT live</b> · ${escapeHtml(d.model)}`;
+      } else {
+        modePill.innerHTML = '<b>Smart local</b> · no key needed';
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>

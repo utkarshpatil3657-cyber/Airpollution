@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Unrelated local files from the original workspace
+.embarko/
+app.tar.gz
+preview.png
+/index.html

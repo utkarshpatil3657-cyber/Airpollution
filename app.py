@@ -480,12 +480,15 @@ def gemini_suggestions(city, country, aqi_info, lifestyle_text):
         json_mode=True,
     )
     if not text:
+        print("[gemini] plan: empty response")
         return None
     try:
         data = json.loads(text)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"[gemini] plan: JSON parse failed ({exc})")
         return None
     if not valid_plan(data):
+        print("[gemini] plan: validation failed")
         return None
     data["mode"] = "genai"
     data["provider"] = "gemini"

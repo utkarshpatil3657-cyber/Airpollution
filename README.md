@@ -155,7 +155,7 @@ This repo is ready for **Render** (free tier works) and other Flask hosts.
 2. In Render: **New → Web Service**, connect the repo.
 3. Render reads `render.yaml`, or set manually:
    - **Build command:** `pip install -r requirements.txt`
-   - **Start command:** `gunicorn app:app --bind 0.0.0.0:$PORT`
+   - **Start command:** `gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120`
 4. Add environment variables:
    - `GEMINI_API_KEY` = your Google AI Studio key
    - `GEMINI_MODEL` = `gemini-3.5-flash`
@@ -167,7 +167,7 @@ This repo is ready for **Render** (free tier works) and other Flask hosts.
 Use the included `Procfile`:
 
 ```
-web: gunicorn app:app --bind 0.0.0.0:$PORT
+web: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
 ```
 
 Set the same environment variables. `app.py` already reads `PORT`.

@@ -147,13 +147,40 @@ curl -X POST http://localhost:5000/api/chat \
 
 ## ☁️ Deploy
 
-Any Flask-friendly host works (Render, Railway, Fly.io, Heroku, a VPS).
+This repo is ready for **Render** (free tier works) and other Flask hosts.
 
-1. Set `GEMINI_API_KEY` (or `OPENAI_API_KEY`) in the host’s environment variables (optional).
-2. Start command: `gunicorn app:app` (add `gunicorn` to `requirements.txt`).
-3. Use the platform’s `PORT` env var — `app.py` already reads it.
+### Option A — Render (recommended, permanent URL)
 
-For production, set `debug=False` in the `app.run(...)` call or run through `gunicorn`.
+1. Push this repo to GitHub.
+2. In Render: **New → Web Service**, connect the repo.
+3. Render reads `render.yaml`, or set manually:
+   - **Build command:** `pip install -r requirements.txt`
+   - **Start command:** `gunicorn app:app --bind 0.0.0.0:$PORT`
+4. Add environment variables:
+   - `GEMINI_API_KEY` = your Google AI Studio key
+   - `GEMINI_MODEL` = `gemini-3.5-flash`
+   - `FLASK_DEBUG` = `0`
+5. Deploy. Render gives you a permanent `https://…onrender.com` URL.
+
+### Option B — Railway / Fly.io / Heroku / VPS
+
+Use the included `Procfile`:
+
+```
+web: gunicorn app:app --bind 0.0.0.0:$PORT
+```
+
+Set the same environment variables. `app.py` already reads `PORT`.
+
+### Option C — Quick temporary public link
+
+On Windows, run:
+
+```powershell
+.\start_tunnel.bat
+```
+
+This uses Cloudflare Quick Tunnel and prints a `https://…trycloudflare.com` URL. It is great for demos but has no uptime guarantee. For a permanent deployment, use Render or Railway.
 
 ---
 

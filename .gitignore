@@ -9,3 +9,8 @@ venv/
 app.tar.gz
 preview.png
 /index.html
+
+# Local tunnel binary / logs
+tools/
+cloudflared.log
+start_tunnel.bat
